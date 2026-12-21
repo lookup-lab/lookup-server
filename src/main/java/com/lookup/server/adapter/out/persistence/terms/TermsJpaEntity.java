@@ -1,5 +1,6 @@
 package com.lookup.server.adapter.out.persistence.terms;
 
+import com.lookup.server.adapter.out.persistence.config.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -16,7 +17,7 @@ import lombok.NoArgsConstructor;
     @UniqueConstraint(name = "uk_terms_code_version", columnNames = {"code", "version"}))
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class TermsJpaEntity {
+public class TermsJpaEntity extends BaseEntity {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
