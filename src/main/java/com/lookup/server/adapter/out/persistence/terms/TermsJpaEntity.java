@@ -1,6 +1,7 @@
 package com.lookup.server.adapter.out.persistence.terms;
 
 import com.lookup.server.adapter.out.persistence.config.BaseEntity;
+import com.lookup.server.domain.terms.Terms;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -48,5 +49,14 @@ public class TermsJpaEntity extends BaseEntity {
     this.content = content;
     this.required = required;
     this.active = true;
+  }
+
+  static TermsJpaEntity from(Terms terms) {
+    return new TermsJpaEntity(terms.code(), terms.version(), terms.title(), terms.content(),
+        terms.required());
+  }
+
+  Terms toDomain() {
+    return new Terms(id, code, version, title, content, required);
   }
 }
