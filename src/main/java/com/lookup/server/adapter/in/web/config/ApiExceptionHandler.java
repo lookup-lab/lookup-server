@@ -11,6 +11,7 @@ import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** 스택트레이스/SQL/입력값을 응답과 로그에 노출하지 않는다. 도메인별 예외는 각 도메인 어댑터에서 처리한다. */
 @Slf4j
@@ -24,7 +25,8 @@ class ApiExceptionHandler {
     return build(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "입력값이 올바르지 않습니다.", fields);
   }
 
-  @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class})
+  @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class,
+      MethodArgumentTypeMismatchException.class})
   ResponseEntity<ProblemDetail> unreadable(Exception e) {
     return build(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "입력값이 올바르지 않습니다.", List.of());
   }
