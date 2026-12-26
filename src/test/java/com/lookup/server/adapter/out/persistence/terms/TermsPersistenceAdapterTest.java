@@ -7,6 +7,7 @@ import com.lookup.server.adapter.out.persistence.config.JpaAuditingConfig;
 import com.lookup.server.adapter.out.persistence.config.SecurityAuditorAware;
 import com.lookup.server.domain.terms.DuplicateTermsVersionException;
 import com.lookup.server.domain.terms.Terms;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -20,6 +21,12 @@ class TermsPersistenceAdapterTest {
 
   @Autowired
   TermsPersistenceAdapter adapter;
+
+  @Autowired
+  TermsJpaRepository repository;
+
+  @Autowired
+  EntityManager entityManager;
 
   private Terms terms(String code, int version) {
     return new Terms(null, code, version, "t", "c", true);
@@ -57,5 +64,30 @@ class TermsPersistenceAdapterTest {
 
     assertThatThrownBy(() -> adapter.save(terms("A", 1)))
         .isInstanceOf(DuplicateTermsVersionException.class);
+  }
+
+  @Test
+  void 수정하면_같은_행의_내용만_바뀐다() {
+    Terms saved = adapter.save(terms("A", 1));
+
+    adapter.update(saved.update("t2", "c2", false));
+    entityManager.flush();
+    entityManager.clear();
+
+    assertThat(adapter.findAllActive())
+        .containsExactly(new Terms(saved.id(), "A", 1, "t2", "c2", false));
+    assertThat(repository.count()).isEqualTo(1);
+  }
+
+  @Test
+  void 비활성화하면_행은_남고_활성_조회에서_빠진다() {
+    Terms saved = adapter.save(terms("A", 1));
+    assertThat(adapter.findActiveByIdForUpdate(saved.id())).contains(saved);
+
+    adapter.deactivateOlderThan("A", 2);
+
+    assertThat(adapter.findActiveByIdForUpdate(saved.id())).isEmpty();
+    assertThat(adapter.findAllActive()).isEmpty();
+    assertThat(repository.count()).isEqualTo(1);
   }
 }

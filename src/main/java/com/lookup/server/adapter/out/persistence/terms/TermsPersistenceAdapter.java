@@ -4,8 +4,10 @@ import com.lookup.server.application.port.out.terms.TermsReader;
 import com.lookup.server.application.port.out.terms.TermsRepository;
 import com.lookup.server.domain.terms.DuplicateTermsVersionException;
 import com.lookup.server.domain.terms.Terms;
+import com.lookup.server.domain.terms.TermsNotFoundException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
@@ -33,6 +35,12 @@ class TermsPersistenceAdapter implements TermsReader, TermsRepository {
 
   @Override
   @Transactional
+  public Optional<Terms> findActiveByIdForUpdate(Long id) {
+    return repository.findByIdAndActiveTrue(id).map(TermsJpaEntity::toDomain);
+  }
+
+  @Override
+  @Transactional
   public Terms save(Terms terms) {
     try {
       return repository.saveAndFlush(TermsJpaEntity.from(terms)).toDomain();
@@ -45,7 +53,19 @@ class TermsPersistenceAdapter implements TermsReader, TermsRepository {
 
   @Override
   @Transactional
+  public Terms update(Terms terms) {
+    TermsJpaEntity entity = getById(terms.id());
+    entity.update(terms.title(), terms.content(), terms.required());
+    return entity.toDomain();
+  }
+
+  @Override
+  @Transactional
   public void deactivateOlderThan(String code, int version) {
     repository.deactivateOlderThan(code, version, LocalDateTime.now());
+  }
+
+  private TermsJpaEntity getById(Long id) {
+    return repository.findById(id).orElseThrow(TermsNotFoundException::new);
   }
 }
