@@ -62,6 +62,10 @@ public class TermsJpaEntity extends BaseEntity {
     this.required = required;
   }
 
+  void deactivate() {
+    this.active = false;
+  }
+
   Terms toDomain() {
     return new Terms(id, code, version, title, content, required);
   }

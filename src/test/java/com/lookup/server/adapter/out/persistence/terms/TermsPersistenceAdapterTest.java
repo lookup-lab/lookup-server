@@ -90,4 +90,20 @@ class TermsPersistenceAdapterTest {
     assertThat(adapter.findAllActive()).isEmpty();
     assertThat(repository.count()).isEqualTo(1);
   }
+
+  @Test
+  void 삭제하면_대상만_비활성화되고_이전_버전은_되살아나지_않는다() {
+    adapter.save(terms("A", 1));
+    Terms latest = adapter.save(terms("A", 2));
+    adapter.deactivateOlderThan("A", 2);
+    Terms other = adapter.save(terms("B", 1));
+
+    adapter.deactivate(latest.id());
+    entityManager.flush();
+    entityManager.clear();
+
+    assertThat(adapter.findAllActive()).containsExactly(other);
+    assertThat(repository.count()).isEqualTo(3);
+    assertThat(adapter.findLatestVersion("A")).isEqualTo(2);
+  }
 }

@@ -18,6 +18,9 @@ public interface TermsRepository {
   /** 이미 저장된 약관의 title, content, required를 교체한다. */
   Terms update(Terms terms);
 
+  /** 약관 하나를 비활성화한다. 행은 남는다. */
+  void deactivate(Long id);
+
   /** 같은 code에서 version이 더 낮은 활성 약관을 비활성화한다. */
   void deactivateOlderThan(String code, int version);
 }

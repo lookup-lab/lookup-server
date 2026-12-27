@@ -61,6 +61,12 @@ class TermsPersistenceAdapter implements TermsReader, TermsRepository {
 
   @Override
   @Transactional
+  public void deactivate(Long id) {
+    getById(id).deactivate();
+  }
+
+  @Override
+  @Transactional
   public void deactivateOlderThan(String code, int version) {
     repository.deactivateOlderThan(code, version, LocalDateTime.now());
   }

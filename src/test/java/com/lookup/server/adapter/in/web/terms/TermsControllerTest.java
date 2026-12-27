@@ -2,8 +2,12 @@ package com.lookup.server.adapter.in.web.terms;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +15,7 @@ import com.lookup.server.adapter.in.web.config.SecurityConfig;
 import com.lookup.server.application.port.in.terms.RegisterTermsCommand;
 import com.lookup.server.application.port.in.terms.TermsFinder;
 import com.lookup.server.application.port.in.terms.TermsRegistrar;
+import com.lookup.server.application.port.in.terms.TermsRemover;
 import com.lookup.server.application.port.in.terms.TermsUpdater;
 import com.lookup.server.application.port.in.terms.UpdateTermsCommand;
 import com.lookup.server.domain.terms.DuplicateTermsVersionException;
@@ -40,6 +45,9 @@ class TermsControllerTest {
 
   @MockitoBean
   TermsUpdater termsUpdater;
+
+  @MockitoBean
+  TermsRemover termsRemover;
 
   private static final String VALID =
       "{\"code\":\"TOS\",\"title\":\"t\",\"content\":\"c\",\"required\":true}";
@@ -135,6 +143,40 @@ class TermsControllerTest {
   void 비인증_수정은_401이다() throws Exception {
     mvc.perform(put("/api/v1/terms/1").contentType(MediaType.APPLICATION_JSON)
             .content(VALID_UPDATE))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  @WithMockUser
+  void 삭제하면_204와_빈_본문을_돌려준다() throws Exception {
+    mvc.perform(delete("/api/v1/terms/1"))
+        .andExpect(status().isNoContent())
+        .andExpect(content().string(""));
+
+    verify(termsRemover).remove(1L);
+  }
+
+  @Test
+  @WithMockUser
+  void 없는_약관_삭제는_404이다() throws Exception {
+    willThrow(new TermsNotFoundException()).given(termsRemover).remove(1L);
+
+    mvc.perform(delete("/api/v1/terms/1"))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.code").value("TERMS_NOT_FOUND"));
+  }
+
+  @Test
+  @WithMockUser
+  void 숫자가_아닌_id_삭제는_400이다() throws Exception {
+    mvc.perform(delete("/api/v1/terms/abc"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.code").value("INVALID_INPUT"));
+  }
+
+  @Test
+  void 비인증_삭제는_401이다() throws Exception {
+    mvc.perform(delete("/api/v1/terms/1"))
         .andExpect(status().isUnauthorized());
   }
 }
