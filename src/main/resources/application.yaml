@@ -1,3 +1,21 @@
 spring:
   application:
     name: lookup-server
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
+server:
+  tomcat:
+    # 업로드 한도를 넘은 요청의 남은 본문을 이만큼까지 읽고 버린다. 이보다 크면 413 대신 연결이 끊긴다.
+    max-swallow-size: 20MB
+
+logging:
+  level:
+    # 제약 위반 시 DB 드라이버 메시지에 이메일 같은 입력값이 그대로 담긴다.
+    org.hibernate.orm.jdbc.error: off
+
+app:
+  profile-image:
+    directory: ${PROFILE_IMAGE_DIR:./uploads/profile-images}

@@ -9,9 +9,14 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 /** 스택트레이스/SQL/입력값을 응답과 로그에 노출하지 않는다. 도메인별 예외는 각 도메인 어댑터에서 처리한다. */
 @Slf4j
@@ -26,9 +31,16 @@ class ApiExceptionHandler {
   }
 
   @ExceptionHandler({HttpMessageNotReadableException.class, HttpMediaTypeNotSupportedException.class,
-      MethodArgumentTypeMismatchException.class})
+      MethodArgumentTypeMismatchException.class, HandlerMethodValidationException.class,
+      MissingServletRequestParameterException.class, MissingServletRequestPartException.class,
+      MultipartException.class})
   ResponseEntity<ProblemDetail> unreadable(Exception e) {
     return build(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "입력값이 올바르지 않습니다.", List.of());
+  }
+
+  @ExceptionHandler(MaxUploadSizeExceededException.class)
+  ResponseEntity<ProblemDetail> uploadTooLarge(MaxUploadSizeExceededException e) {
+    return build(HttpStatus.CONTENT_TOO_LARGE, "FILE_TOO_LARGE", "파일 크기가 너무 큽니다.", List.of());
   }
 
   @ExceptionHandler(Exception.class)

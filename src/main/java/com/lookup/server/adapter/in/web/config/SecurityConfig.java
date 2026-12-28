@@ -26,6 +26,9 @@ public class SecurityConfig {
         .exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
         .authorizeHttpRequests(a -> a
             .requestMatchers(HttpMethod.GET, "/api/v1/terms").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/v1/members").permitAll()
+            .requestMatchers(HttpMethod.GET, "/api/v1/members/login-id-availability",
+                "/api/v1/members/nickname-availability").permitAll()
             .anyRequest().authenticated());
     return http.build();
   }
